@@ -30,7 +30,8 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
     method: "POST",
     auth: false,
     body: {
-      email: String(formData.get("email") ?? ""),
+      // PIN sign-in may leave the email empty (PIN-only); password sign-in needs it.
+      email: String(formData.get("email") ?? "").trim() || undefined,
       audience: "admin",
       method,
       [method]: secret,
