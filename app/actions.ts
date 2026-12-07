@@ -5,28 +5,76 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { api, SESSION_COOKIE } from "@/lib/api";
 
-export type ActionState = { error?: string; success?: string } | undefined;
+export type ActionState = { error?: string; success?: string; mfa?: boolean; nonce?: number } | undefined;
 
-export async function login(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const res = await api<{ token: string }>("/api/auth/login", {
-    method: "POST",
-    auth: false,
-    body: { email: String(formData.get("email") ?? ""), password: String(formData.get("password") ?? ""), pin: String(formData.get("pin") ?? ""), audience: "admin" },
-  });
-  if (!res.ok) return { error: res.error };
-  (await cookies()).set(SESSION_COOKIE, res.data.token, {
+const MFA_COOKIE = "stl_admin_mfa";
+
+async function startSession(token: string) {
+  const jar = await cookies();
+  jar.delete(MFA_COOKIE);
+  jar.set(SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
     path: "/",
     maxAge: 60 * 60 * 8,
   });
+}
+
+/** Step 1: email + password, or email + PIN — whichever sign-in button was pressed. */
+export async function login(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const method = formData.get("method") === "pin" ? "pin" : "password";
+  const secret = String(formData.get(method) ?? "");
+  if (!secret) return { error: method === "pin" ? "Enter your PIN, or use the password section." : "Enter your password, or use the PIN section." };
+  const res = await api<{ token?: string; mfaRequired?: boolean; challenge?: string }>("/api/auth/login", {
+    method: "POST",
+    auth: false,
+    body: {
+      email: String(formData.get("email") ?? ""),
+      audience: "admin",
+      method,
+      [method]: secret,
+    },
+  });
+  if (!res.ok) return { error: res.error };
+  if (res.data.mfaRequired && res.data.challenge) {
+    // The short-lived challenge stays in an httpOnly cookie, never in the page.
+    (await cookies()).set(MFA_COOKIE, res.data.challenge, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/",
+      maxAge: 5 * 60,
+    });
+    return { mfa: true, nonce: Date.now() };
+  }
+  if (!res.data.token) return { error: "Sign-in failed" };
+  await startSession(res.data.token);
+  redirect("/");
+}
+
+/** Step 2 (only when the admin has an authenticator app): code or recovery code. */
+export async function verifyMfa(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const challenge = (await cookies()).get(MFA_COOKIE)?.value;
+  if (!challenge) return { error: "Sign-in step expired. Please start again.", mfa: false };
+  const value = String(formData.get("code") ?? "").trim();
+  const body = /^\d{6}$/.test(value) ? { challenge, code: value } : { challenge, recoveryCode: value };
+  const res = await api<{ token: string }>("/api/auth/admin/verify", { method: "POST", auth: false, body });
+  if (!res.ok) return { error: res.error, mfa: !/expired/i.test(res.error) };
+  await startSession(res.data.token);
   redirect("/");
 }
 
 export async function logout() {
+  await api("/api/auth/logout?audience=admin", { method: "POST" });
   (await cookies()).delete(SESSION_COOKIE);
   redirect("/login");
+}
+
+export async function revokeCustomerSessions(formData: FormData) {
+  const userId = String(formData.get("userId") ?? "");
+  await api(`/api/admin/users/${encodeURIComponent(userId)}/sessions`, { method: "DELETE" });
+  revalidatePath(`/users/${userId}`);
 }
 
 const num = (v: FormDataEntryValue | null) => Number.parseInt(String(v ?? ""), 10);

@@ -9,7 +9,7 @@ export default function AdminLogin() {
   return (
     <div className="bg-aurora relative grid min-h-screen place-items-center px-6">
       <div className="bg-grid pointer-events-none absolute inset-0" />
-      <div className="relative w-full max-w-sm">
+      <div className="relative w-full max-w-md py-10">
         <div className="mb-8 flex justify-center">
           <Logo href="/login" />
         </div>

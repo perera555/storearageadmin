@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { revokeGrant } from "@/app/actions";
+import { revokeCustomerSessions, revokeGrant } from "@/app/actions";
 import { adminFetch, fmtDate, fmtGb, getAdmin } from "@/lib/session";
 import { FreeBadge, PlanBadge, StatusBadge } from "../../badges";
 import type { AuditEvent, Grant, Meter } from "../../types";
@@ -144,6 +144,12 @@ export default async function UserDetail({ params }: PageProps<"/users/[id]">) {
               <h2 className="font-semibold text-white">Account</h2>
               <p className="mb-5 mt-1 text-xs text-slate-500">Workspace <span className="font-mono">{s.workspace.slug}</span></p>
               <AccountForm userId={d.user.id} plan={s.workspace.plan} addons={s.addons ?? []} status={d.user.status} role={d.user.role} isSelf={d.user.id === admin.id} />
+              {d.user.id !== admin.id && (
+                <form action={revokeCustomerSessions} className="mt-5 border-t border-line pt-5">
+                  <input type="hidden" name="userId" value={d.user.id} />
+                  <button className="btn-ghost h-10 w-full">Sign this customer out everywhere</button>
+                </form>
+              )}
             </section>
 
             <section className="card p-6">

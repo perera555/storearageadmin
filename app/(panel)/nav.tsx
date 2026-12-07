@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/grants", label: "Free capacity", icon: IconGift },
   { href: "/requests", label: "Plan requests", icon: IconCard },
   { href: "/audit", label: "Audit log", icon: IconShield },
+  { href: "/security", label: "Security", icon: IconShield },
 ] as const;
 
 export function PanelNav({ pending }: { pending: number }) {
