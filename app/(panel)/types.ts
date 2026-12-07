@@ -61,3 +61,6 @@ export type AuditEvent = {
 
 export const PLAN_ORDER = ["FREE", "STARTER", "GROWTH", "PRO", "BUSINESS"] as const;
 export const PLAN_PRICE: Record<string, number> = { FREE: 0, STARTER: 5, GROWTH: 15, PRO: 39, BUSINESS: 99 };
+
+export const ADDON_LABEL: Record<string, string> = { STORAGE: "+100 GB storage", TRANSFER: "+500 GB transfer", BUILD: "+1,000 build min" };
+export const ADDON_PRICE: Record<string, number> = { STORAGE: 5, TRANSFER: 10, BUILD: 5 };

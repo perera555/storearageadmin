@@ -3,13 +3,15 @@ import Link from "next/link";
 import { decideRequest } from "@/app/actions";
 import { adminFetch, fmtDate } from "@/lib/session";
 import { PlanBadge, StatusBadge } from "../badges";
-import { PLAN_PRICE } from "../types";
+import { ADDON_LABEL, ADDON_PRICE, PLAN_PRICE } from "../types";
 
-export const metadata: Metadata = { title: "Plan requests" };
+export const metadata: Metadata = { title: "Requests" };
 
 type Req = {
   id: string;
-  requestedPlan: string;
+  requestedPlan: string | null;
+  addonKey: string | null;
+  addonQty: number | null;
   message: string | null;
   status: string;
   createdAt: string;
@@ -25,9 +27,9 @@ export default async function RequestsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-white">Plan requests</h1>
+        <h1 className="text-3xl font-bold text-white">Plan & add-on requests</h1>
         <p className="mt-1 text-sm text-slate-400">
-          Confirm the customer&apos;s payment, then approve to activate the paid plan immediately.
+          Confirm the customer&apos;s payment, then approve to activate the plan or extra capacity immediately.
         </p>
       </div>
 
@@ -44,10 +46,23 @@ export default async function RequestsPage() {
               <StatusBadge status={r.status} />
             </div>
             <div className="mt-4 flex items-center gap-2 text-sm">
-              <PlanBadge plan={r.workspace.plan} />
-              <span className="text-slate-500">→</span>
-              <PlanBadge plan={r.requestedPlan} />
-              <span className="ml-auto font-semibold text-emerald-300">${PLAN_PRICE[r.requestedPlan] ?? 0}/mo</span>
+              {r.addonKey ? (
+                <>
+                  <PlanBadge plan={r.workspace.plan} />
+                  <span className="text-slate-500">+</span>
+                  <span className="rounded-full bg-teal-400/10 px-2.5 py-0.5 text-xs font-semibold text-teal-200 ring-1 ring-teal-400/25">
+                    {ADDON_LABEL[r.addonKey] ?? r.addonKey} ×{r.addonQty}
+                  </span>
+                  <span className="ml-auto font-semibold text-emerald-300">${(ADDON_PRICE[r.addonKey] ?? 0) * (r.addonQty ?? 0)}/mo</span>
+                </>
+              ) : (
+                <>
+                  <PlanBadge plan={r.workspace.plan} />
+                  <span className="text-slate-500">→</span>
+                  <PlanBadge plan={r.requestedPlan ?? "FREE"} />
+                  <span className="ml-auto font-semibold text-emerald-300">${PLAN_PRICE[r.requestedPlan ?? "FREE"] ?? 0}/mo</span>
+                </>
+              )}
             </div>
             {r.message && <p className="mt-3 rounded-lg bg-white/[0.03] p-3 text-sm text-slate-300">“{r.message}”</p>}
             <p className="mt-3 text-xs text-slate-500">

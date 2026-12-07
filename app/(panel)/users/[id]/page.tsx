@@ -16,6 +16,7 @@ type Detail = {
     entitlements: { storageGb: number; transferGb: number; projectLimit: number; buildMinutes: number; complimentary: boolean };
     usage: { storage: Meter; transfer: Meter; projects: Meter; buildMinutes: Meter };
     grant: { id: string; label: string; expiresAt: string | null } | null;
+    addons?: { key: string; name: string; qty: number }[];
   } | null;
   projects: { id: string; name: string; slug: string; framework: string; status: string; createdAt: string }[];
   grants: Grant[];
@@ -142,7 +143,7 @@ export default async function UserDetail({ params }: PageProps<"/users/[id]">) {
             <section className="card p-6">
               <h2 className="font-semibold text-white">Account</h2>
               <p className="mb-5 mt-1 text-xs text-slate-500">Workspace <span className="font-mono">{s.workspace.slug}</span></p>
-              <AccountForm userId={d.user.id} plan={s.workspace.plan} status={d.user.status} role={d.user.role} isSelf={d.user.id === admin.id} />
+              <AccountForm userId={d.user.id} plan={s.workspace.plan} addons={s.addons ?? []} status={d.user.status} role={d.user.role} isSelf={d.user.id === admin.id} />
             </section>
 
             <section className="card p-6">

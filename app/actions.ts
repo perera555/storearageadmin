@@ -62,10 +62,14 @@ export async function revokeGrant(formData: FormData) {
 
 export async function updateUser(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const userId = String(formData.get("userId") ?? "");
-  const body: Record<string, string> = {};
+  const body: Record<string, unknown> = {};
   for (const key of ["status", "role", "plan"]) {
     const v = formData.get(key);
     if (v) body[key] = String(v);
+  }
+  if (formData.has("addon_STORAGE")) {
+    const n = (k: string) => Math.max(0, Math.min(50, Math.floor(Number(formData.get(`addon_${k}`)) || 0)));
+    body.addons = { STORAGE: n("STORAGE"), TRANSFER: n("TRANSFER"), BUILD: n("BUILD") };
   }
   const res = await api(`/api/admin/users/${encodeURIComponent(userId)}`, { method: "PATCH", body });
   if (!res.ok) return { error: res.error };

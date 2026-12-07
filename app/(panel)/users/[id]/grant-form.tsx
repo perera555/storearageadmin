@@ -6,11 +6,11 @@ import { grantCapacity } from "@/app/actions";
 type Quotas = { storageGb: number; transferGb: number; projectLimit: number; buildMinutes: number };
 
 const PRESETS: Record<string, { title: string; desc: string; q: Quotas }> = {
-  FULL: { title: "Full capacity", desc: "Largest free allocation", q: { storageGb: 5120, transferGb: 10240, projectLimit: 250, buildMinutes: 20000 } },
-  BUSINESS: { title: "Business", desc: "Same as $99 plan", q: { storageGb: 2048, transferGb: 5120, projectLimit: 100, buildMinutes: 6000 } },
-  PRO: { title: "Pro", desc: "Same as $39 plan", q: { storageGb: 500, transferGb: 2048, projectLimit: 25, buildMinutes: 3000 } },
-  GROWTH: { title: "Growth", desc: "Same as $15 plan", q: { storageGb: 100, transferGb: 500, projectLimit: 10, buildMinutes: 1000 } },
-  CUSTOM: { title: "Custom", desc: "Set your own numbers", q: { storageGb: 50, transferGb: 200, projectLimit: 5, buildMinutes: 500 } },
+  FULL: { title: "Full capacity", desc: "Largest free allocation", q: { storageGb: 5120, transferGb: 16384, projectLimit: 5000, buildMinutes: 50000 } },
+  BUSINESS: { title: "Business", desc: "Same as $99 plan", q: { storageGb: 2560, transferGb: 8192, projectLimit: 2500, buildMinutes: 20000 } },
+  PRO: { title: "Pro", desc: "Same as $39 plan", q: { storageGb: 750, transferGb: 3072, projectLimit: 1000, buildMinutes: 8000 } },
+  GROWTH: { title: "Growth", desc: "Same as $15 plan", q: { storageGb: 200, transferGb: 1024, projectLimit: 500, buildMinutes: 4000 } },
+  CUSTOM: { title: "Custom", desc: "Set your own numbers", q: { storageGb: 100, transferGb: 500, projectLimit: 500, buildMinutes: 2000 } },
 };
 
 export function GrantForm({ userId, userName }: { userId: string; userName: string }) {
